@@ -1,0 +1,326 @@
+{% extends "base.html" %}
+
+{% block title %}Resume Optimizer - JobFit{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <div class="col-lg-10 mx-auto">
+            <div class="text-center mb-4">
+                <h1 class="display-5 fw-bold">Resume Optimizer</h1>
+                <p class="lead text-muted">Optimize your resume for specific job descriptions using AI-powered keyword matching and content enhancement</p>
+            </div>
+
+            <div class="row">
+                <!-- Resume Input -->
+                <div class="col-lg-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <h4 class="mb-0"><i class="fas fa-file-alt me-2"></i>Your Resume</h4>
+                        </div>
+                        <div class="card-body">
+                            <!-- Upload Section -->
+                            <div class="upload-area mb-3" id="uploadArea">
+                                <i class="fas fa-cloud-upload-alt fa-2x text-muted mb-2"></i>
+                                <p class="mb-2">Upload Resume</p>
+                                <small class="text-muted">PDF or DOCX document</small>
+                                <input type="file" id="fileInput" accept=".pdf,.docx" style="display: none;">
+                            </div>
+                            
+                            <!-- Manual Input -->
+                            <div class="mb-3">
+                                <label for="resumeText" class="form-label">Or paste resume text:</label>
+                                <textarea id="resumeText" class="form-control" rows="15" 
+                                          placeholder="Paste your current resume content here..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Job Description Input -->
+                <div class="col-lg-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <h4 class="mb-0"><i class="fas fa-bullseye me-2"></i>Target Job</h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label for="jobTitle" class="form-label">Job Title</label>
+                                <input type="text" class="form-control" id="jobTitle" 
+                                       placeholder="e.g., Senior Software Engineer">
+                            </div>
+                            <div class="mb-3">
+                                <label for="company" class="form-label">Company (Optional)</label>
+                                <input type="text" class="form-control" id="company" 
+                                       placeholder="e.g., Google">
+                            </div>
+                            <div class="mb-3">
+                                <label for="jobDescription" class="form-label">Job Description *</label>
+                                <textarea id="jobDescription" class="form-control" rows="15" 
+                                          placeholder="Paste the full job description here..." required></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Optimize Button -->
+            <div class="text-center mb-4">
+                <button id="optimizeBtn" class="btn btn-primary btn-lg" disabled>
+                    <i class="fas fa-magic me-2"></i>Optimize Resume
+                </button>
+            </div>
+
+            <!-- Loading -->
+            <div class="loading">
+                <div class="text-center">
+                    <div class="spinner-border" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-2">AI is optimizing your resume...</p>
+                </div>
+            </div>
+
+            <!-- Optimization Results -->
+            <div id="optimizationResults" style="display: none;">
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="mb-0"><i class="fas fa-chart-line me-2"></i>Optimization Results</h4>
+                    </div>
+                    <div class="card-body">
+                        <!-- Match Percentage -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="text-center">
+                                    <h2 id="matchPercentage" class="display-4 fw-bold text-success">-</h2>
+                                    <p class="lead">Job Match</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="progress" style="height: 20px;">
+                                    <div id="matchProgress" class="progress-bar bg-success" role="progressbar" 
+                                         style="width: 0%"></div>
+                                </div>
+                                <p class="mt-2 text-muted">Percentage match with job requirements</p>
+                            </div>
+                        </div>
+
+                        <!-- Keywords Added -->
+                        <div class="mb-4">
+                            <h5 class="fw-bold text-primary">
+                                <i class="fas fa-plus-circle me-2"></i>Keywords Added
+                            </h5>
+                            <div id="keywordsAdded" class="d-flex flex-wrap gap-2">
+                            </div>
+                        </div>
+
+                        <!-- Summary Improvements -->
+                        <div class="mb-4">
+                            <h5 class="fw-bold text-info">
+                                <i class="fas fa-edit me-2"></i>Summary Improvements
+                            </h5>
+                            <div id="summaryImprovements" class="alert alert-info">
+                            </div>
+                        </div>
+
+                        <!-- Optimized Resume -->
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="fw-bold text-success">
+                                    <i class="fas fa-file-check me-2"></i>Optimized Resume
+                                </h5>
+                                <div>
+                                    <button id="copyOptimizedBtn" class="btn btn-outline-secondary btn-sm me-2">
+                                        <i class="fas fa-copy me-1"></i>Copy Text
+                                    </button>
+                                    <button id="downloadOptimizedBtn" class="btn btn-success btn-sm">
+                                        <i class="fas fa-download me-1"></i>Download PDF
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="border rounded p-3" style="background-color: #f8f9fa; max-height: 500px; overflow-y: auto;">
+                                <pre id="optimizedResume" style="white-space: pre-wrap; margin: 0;"></pre>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="text-center">
+                            <button id="newOptimizationBtn" class="btn btn-outline-primary btn-lg me-2">
+                                <i class="fas fa-redo me-2"></i>Optimize Another
+                            </button>
+                            <a href="/analyzer" class="btn btn-outline-secondary btn-lg">
+                                <i class="fas fa-chart-bar me-2"></i>Analyze Resume
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const uploadArea = document.getElementById('uploadArea');
+    const fileInput = document.getElementById('fileInput');
+    const resumeText = document.getElementById('resumeText');
+    const jobDescription = document.getElementById('jobDescription');
+    const optimizeBtn = document.getElementById('optimizeBtn');
+    const loading = document.querySelector('.loading');
+    const optimizationResults = document.getElementById('optimizationResults');
+    const newOptimizationBtn = document.getElementById('newOptimizationBtn');
+    const copyOptimizedBtn = document.getElementById('copyOptimizedBtn');
+    const downloadOptimizedBtn = document.getElementById('downloadOptimizedBtn');
+
+    let optimizedData = null;
+
+    // Setup file upload
+    setupFileUpload(uploadArea, fileInput, function(result) {
+        resumeText.value = result.text;
+        checkFormValidity();
+        showAlert('Resume uploaded successfully!', 'success');
+    });
+
+    // Check form validity
+    function checkFormValidity() {
+        const hasResume = resumeText.value.trim().length > 0;
+        const hasJobDesc = jobDescription.value.trim().length > 0;
+        optimizeBtn.disabled = !(hasResume && hasJobDesc);
+    }
+
+    resumeText.addEventListener('input', checkFormValidity);
+    jobDescription.addEventListener('input', checkFormValidity);
+
+    // Optimize resume
+    optimizeBtn.addEventListener('click', async function() {
+        const resume = resumeText.value.trim();
+        const jobDesc = jobDescription.value.trim();
+        
+        if (!resume || !jobDesc) return;
+
+        showLoading(loading);
+        optimizeBtn.disabled = true;
+
+        try {
+            const response = await fetch('/optimize', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    resume_text: resume,
+                    job_description: jobDesc
+                })
+            });
+
+            const result = await response.json();
+            hideLoading(loading);
+
+            if (result.error) {
+                showAlert(result.error, 'danger');
+                optimizeBtn.disabled = false;
+                return;
+            }
+
+            optimizedData = result;
+            displayOptimizationResults(result);
+            optimizationResults.style.display = 'block';
+            optimizationResults.scrollIntoView({ behavior: 'smooth' });
+
+        } catch (error) {
+            hideLoading(loading);
+            showAlert('Optimization failed: ' + error.message, 'danger');
+            optimizeBtn.disabled = false;
+        }
+    });
+
+    // Copy optimized resume
+    copyOptimizedBtn.addEventListener('click', function() {
+        const optimizedText = document.getElementById('optimizedResume').textContent;
+        navigator.clipboard.writeText(optimizedText).then(function() {
+            showAlert('Optimized resume copied to clipboard!', 'success');
+        });
+    });
+
+    // Download optimized resume
+    downloadOptimizedBtn.addEventListener('click', async function() {
+        if (!optimizedData) return;
+
+        try {
+            // Extract data from optimized resume text
+            const response = await fetch('/extract', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ resume_text: optimizedData.optimized_resume })
+            });
+
+            const extractedData = await response.json();
+
+            // Build PDF from extracted data
+            const buildResponse = await fetch('/build', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(extractedData)
+            });
+
+            const buildResult = await buildResponse.json();
+
+            if (buildResult.success) {
+                window.open(buildResult.download_url, '_blank');
+            } else {
+                showAlert('PDF generation failed', 'danger');
+            }
+
+        } catch (error) {
+            showAlert('Download failed: ' + error.message, 'danger');
+        }
+    });
+
+    // New optimization
+    newOptimizationBtn.addEventListener('click', function() {
+        resumeText.value = '';
+        jobDescription.value = '';
+        document.getElementById('jobTitle').value = '';
+        document.getElementById('company').value = '';
+        optimizationResults.style.display = 'none';
+        optimizedData = null;
+        checkFormValidity();
+        document.querySelector('h1').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    function displayOptimizationResults(data) {
+        // Display match percentage
+        const matchPercentage = data.match_percentage || 0;
+        document.getElementById('matchPercentage').textContent = matchPercentage + '%';
+        document.getElementById('matchProgress').style.width = matchPercentage + '%';
+
+        // Display keywords added
+        const keywordsDiv = document.getElementById('keywordsAdded');
+        keywordsDiv.innerHTML = '';
+        if (data.keywords_added) {
+            const keywords = Array.isArray(data.keywords_added) ? data.keywords_added : [data.keywords_added];
+            keywords.forEach(keyword => {
+                const badge = document.createElement('span');
+                badge.className = 'badge bg-primary';
+                badge.textContent = keyword;
+                keywordsDiv.appendChild(badge);
+            });
+        }
+
+        // Display summary improvements
+        const summaryDiv = document.getElementById('summaryImprovements');
+        summaryDiv.textContent = data.summary_improvements || 'No specific summary improvements suggested.';
+
+        // Display optimized resume
+        const optimizedResumeDiv = document.getElementById('optimizedResume');
+        optimizedResumeDiv.textContent = data.optimized_resume || 'Optimized resume content not available.';
+    }
+});
+</script>
+{% endblock %}

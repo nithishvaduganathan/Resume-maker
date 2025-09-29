@@ -1,0 +1,267 @@
+{% extends "base.html" %}
+
+{% block title %}Resume Analyzer - JobFit{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="text-center mb-4">
+                <h1 class="display-5 fw-bold">ATS Resume Analyzer</h1>
+                <p class="lead text-muted">Upload your resume to get detailed ATS compatibility analysis and improvement suggestions</p>
+            </div>
+
+            <!-- Upload Section -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h4 class="mb-0"><i class="fas fa-upload me-2"></i>Upload Resume</h4>
+                </div>
+                <div class="card-body">
+                    <div class="upload-area" id="uploadArea">
+                        <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+                        <h5>Drop your resume here or click to browse</h5>
+                        <p class="text-muted">Supports PDF and DOCX files (max 16MB)</p>
+                        <input type="file" id="fileInput" accept=".pdf,.docx" style="display: none;">
+                    </div>
+                    
+                    <div class="loading mt-3">
+                        <div class="text-center">
+                            <div class="spinner-border" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <p class="mt-2">Processing your resume...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Manual Text Input -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h4 class="mb-0"><i class="fas fa-keyboard me-2"></i>Or Paste Resume Text</h4>
+                </div>
+                <div class="card-body">
+                    <textarea id="resumeText" class="form-control" rows="10" 
+                              placeholder="Paste your resume content here..."></textarea>
+                    <div class="mt-3">
+                        <button id="analyzeBtn" class="btn btn-primary btn-lg" disabled>
+                            <i class="fas fa-chart-line me-2"></i>Analyze Resume
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analysis Results -->
+            <div id="analysisResults" style="display: none;">
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Analysis Results</h4>
+                    </div>
+                    <div class="card-body">
+                        <!-- ATS Score -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="text-center">
+                                    <h2 id="atsScore" class="display-4 fw-bold">-</h2>
+                                    <p class="lead">ATS Score</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="progress" style="height: 20px;">
+                                    <div id="atsProgress" class="progress-bar" role="progressbar" 
+                                         style="width: 0%"></div>
+                                </div>
+                                <p class="mt-2 text-muted">Score out of 100</p>
+                            </div>
+                        </div>
+
+                        <!-- Strengths -->
+                        <div class="mb-4">
+                            <h5 class="fw-bold text-success">
+                                <i class="fas fa-thumbs-up me-2"></i>Strengths
+                            </h5>
+                            <ul id="strengthsList" class="list-group list-group-flush">
+                            </ul>
+                        </div>
+
+                        <!-- Improvements -->
+                        <div class="mb-4">
+                            <h5 class="fw-bold text-warning">
+                                <i class="fas fa-exclamation-triangle me-2"></i>Areas for Improvement
+                            </h5>
+                            <ul id="improvementsList" class="list-group list-group-flush">
+                            </ul>
+                        </div>
+
+                        <!-- Missing Keywords -->
+                        <div class="mb-4">
+                            <h5 class="fw-bold text-info">
+                                <i class="fas fa-tags me-2"></i>Missing Keywords
+                            </h5>
+                            <div id="keywordsList" class="d-flex flex-wrap gap-2">
+                            </div>
+                        </div>
+
+                        <!-- Formatting Issues -->
+                        <div class="mb-4">
+                            <h5 class="fw-bold text-danger">
+                                <i class="fas fa-format-align-left me-2"></i>Formatting Issues
+                            </h5>
+                            <ul id="formatIssuesList" class="list-group list-group-flush">
+                            </ul>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="text-center">
+                            <a href="/optimizer" class="btn btn-success btn-lg me-2">
+                                <i class="fas fa-magic me-2"></i>Optimize Resume
+                            </a>
+                            <button id="newAnalysisBtn" class="btn btn-outline-primary btn-lg">
+                                <i class="fas fa-redo me-2"></i>Analyze Another
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const uploadArea = document.getElementById('uploadArea');
+    const fileInput = document.getElementById('fileInput');
+    const resumeText = document.getElementById('resumeText');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const loading = document.querySelector('.loading');
+    const analysisResults = document.getElementById('analysisResults');
+    const newAnalysisBtn = document.getElementById('newAnalysisBtn');
+
+    // Setup file upload
+    setupFileUpload(uploadArea, fileInput, function(result) {
+        resumeText.value = result.text;
+        analyzeBtn.disabled = false;
+        showAlert('Resume uploaded successfully!', 'success');
+    });
+
+    // Enable analyze button when text is entered
+    resumeText.addEventListener('input', function() {
+        analyzeBtn.disabled = this.value.trim().length === 0;
+    });
+
+    // Analyze resume
+    analyzeBtn.addEventListener('click', async function() {
+        const text = resumeText.value.trim();
+        if (!text) return;
+
+        showLoading(loading);
+        analyzeBtn.disabled = true;
+
+        try {
+            const response = await fetch('/analyze', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ resume_text: text })
+            });
+
+            const result = await response.json();
+            hideLoading(loading);
+
+            if (result.error) {
+                showAlert(result.error, 'danger');
+                analyzeBtn.disabled = false;
+                return;
+            }
+
+            displayAnalysisResults(result);
+            analysisResults.style.display = 'block';
+            analysisResults.scrollIntoView({ behavior: 'smooth' });
+
+        } catch (error) {
+            hideLoading(loading);
+            showAlert('Analysis failed: ' + error.message, 'danger');
+            analyzeBtn.disabled = false;
+        }
+    });
+
+    // New analysis button
+    newAnalysisBtn.addEventListener('click', function() {
+        resumeText.value = '';
+        analysisResults.style.display = 'none';
+        analyzeBtn.disabled = true;
+        document.querySelector('h1').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    function displayAnalysisResults(data) {
+        // Display ATS Score
+        const atsScore = data.ats_score || 0;
+        document.getElementById('atsScore').textContent = atsScore;
+        document.getElementById('atsScore').className = `display-4 fw-bold ${getScoreClass(atsScore)}`;
+        document.getElementById('atsProgress').style.width = atsScore + '%';
+        document.getElementById('atsProgress').className = `progress-bar bg-${getScoreType(atsScore)}`;
+
+        // Display Strengths
+        const strengthsList = document.getElementById('strengthsList');
+        strengthsList.innerHTML = '';
+        if (data.strengths) {
+            const strengths = Array.isArray(data.strengths) ? data.strengths : [data.strengths];
+            strengths.forEach(strength => {
+                const li = document.createElement('li');
+                li.className = 'list-group-item border-0';
+                li.innerHTML = `<i class="fas fa-check text-success me-2"></i>${strength}`;
+                strengthsList.appendChild(li);
+            });
+        }
+
+        // Display Improvements
+        const improvementsList = document.getElementById('improvementsList');
+        improvementsList.innerHTML = '';
+        if (data.improvements) {
+            const improvements = Array.isArray(data.improvements) ? data.improvements : [data.improvements];
+            improvements.forEach(improvement => {
+                const li = document.createElement('li');
+                li.className = 'list-group-item border-0';
+                li.innerHTML = `<i class="fas fa-arrow-right text-warning me-2"></i>${improvement}`;
+                improvementsList.appendChild(li);
+            });
+        }
+
+        // Display Missing Keywords
+        const keywordsList = document.getElementById('keywordsList');
+        keywordsList.innerHTML = '';
+        if (data.missing_keywords) {
+            const keywords = Array.isArray(data.missing_keywords) ? data.missing_keywords : [data.missing_keywords];
+            keywords.forEach(keyword => {
+                const badge = document.createElement('span');
+                badge.className = 'badge bg-info';
+                badge.textContent = keyword;
+                keywordsList.appendChild(badge);
+            });
+        }
+
+        // Display Formatting Issues
+        const formatIssuesList = document.getElementById('formatIssuesList');
+        formatIssuesList.innerHTML = '';
+        if (data.formatting_issues) {
+            const issues = Array.isArray(data.formatting_issues) ? data.formatting_issues : [data.formatting_issues];
+            issues.forEach(issue => {
+                const li = document.createElement('li');
+                li.className = 'list-group-item border-0';
+                li.innerHTML = `<i class="fas fa-exclamation-circle text-danger me-2"></i>${issue}`;
+                formatIssuesList.appendChild(li);
+            });
+        }
+    }
+
+    function getScoreType(score) {
+        if (score >= 80) return 'success';
+        if (score >= 60) return 'warning';
+        return 'danger';
+    }
+});
+</script>
+{% endblock %}

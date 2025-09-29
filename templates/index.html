@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="hero-section bg-primary text-white py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4">Build Winning Resumes with AI</h1>
+                <p class="lead mb-4">Create ATS-optimized resumes, analyze compatibility scores, and tailor your resume to specific job descriptions using advanced AI technology.</p>
+                <div class="d-flex gap-3">
+                    <a href="/builder" class="btn btn-light btn-lg">
+                        <i class="fas fa-plus me-2"></i>Build Resume
+                    </a>
+                    <a href="/analyzer" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-search me-2"></i>Analyze Resume
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="text-center">
+                    <i class="fas fa-file-alt display-1"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container my-5">
+    <div class="row text-center mb-5">
+        <div class="col-12">
+            <h2 class="display-5 fw-bold">Powerful Resume Tools</h2>
+            <p class="lead text-muted">Everything you need to create, analyze, and optimize your resume</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <div class="feature-icon bg-primary bg-gradient d-inline-flex align-items-center justify-content-center text-white mb-3">
+                        <i class="fas fa-edit fa-2x"></i>
+                    </div>
+                    <h4 class="fw-bold">Resume Builder</h4>
+                    <p class="text-muted mb-4">Create professional resumes from scratch with our intuitive form builder. Add your experience, education, skills, and more.</p>
+                    <a href="/builder" class="btn btn-outline-primary">Start Building</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <div class="feature-icon bg-success bg-gradient d-inline-flex align-items-center justify-content-center text-white mb-3">
+                        <i class="fas fa-chart-line fa-2x"></i>
+                    </div>
+                    <h4 class="fw-bold">ATS Analysis</h4>
+                    <p class="text-muted mb-4">Upload your resume and get detailed ATS compatibility scores with specific improvement recommendations.</p>
+                    <a href="/analyzer" class="btn btn-outline-success">Analyze Resume</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <div class="feature-icon bg-warning bg-gradient d-inline-flex align-items-center justify-content-center text-white mb-3">
+                        <i class="fas fa-bullseye fa-2x"></i>
+                    </div>
+                    <h4 class="fw-bold">Job Optimizer</h4>
+                    <p class="text-muted mb-4">Optimize your resume for specific job descriptions by adding relevant keywords and improving content.</p>
+                    <a href="/optimizer" class="btn btn-outline-warning">Optimize Resume</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="bg-light py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h3 class="fw-bold mb-3">Key Features</h3>
+                <ul class="list-unstyled">
+                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i>AI-powered resume analysis and optimization</li>
+                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i>ATS compatibility scoring</li>
+                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i>PDF and Word document support</li>
+                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Job description keyword matching</li>
+                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Professional resume templates</li>
+                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Instant PDF and Word exports</li>
+                </ul>
+            </div>
+            <div class="col-lg-6">
+                <div class="text-center">
+                    <i class="fas fa-robot display-1 text-primary"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
